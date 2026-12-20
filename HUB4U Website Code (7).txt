@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060914">
+<title>HUB4U — Movies &amp; OTT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+:root{
+  --bg:#060914;
+  --bg2:#0c1224;
+  --panel:#111930;
+  --panel2:#182342;
+  --pink:#ff3ea5;
+  --pink-glow:#ff3ea555;
+  --blue:#38c6ff;
+  --blue-glow:#38c6ff44;
+  --purple:#8b5cf6;
+  --silver:#dce8f6;
+  --text:#f8fbff;
+  --muted:#94a3c0;
+  --line:#ffffff1a;
+  --card-border:#ffffff1c;
+  --shadow:0 20px 54px #00000099;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 12% -6%, #2a1854 0%, transparent 44%),
+    radial-gradient(ellipse at 92% 8%, #0b3654 0%, transparent 38%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+  padding-bottom:92px;
+  overflow-x:hidden;
+  transition:background .3s ease,color .3s ease;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit;border:0;background:none}
+.hidden{display:none!important}
+.ico{width:18px;height:18px;display:inline-block;flex-shrink:0;vertical-align:middle}
+.ico-sm{width:15px;height:15px}
+.ico-lg{width:22px;height:22px}
+
+/* =========================================================
+   2-STAGE WHITE + SKY BLUE + PINK + RGB INTRO & LOADING
+   ========================================================= */
+#splash{
+  position:fixed;inset:0;z-index:2000;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(56,198,255,.42) 0%, transparent 46%),
+    radial-gradient(circle at 85% 82%, rgba(255,62,165,.42) 0%, transparent 48%),
+    radial-gradient(circle at 82% 16%, rgba(139,92,246,.28) 0%, transparent 40%),
+    linear-gradient(135deg,#ffffff 0%,#f2f9ff 48%,#fff0f8 100%);
+  display:grid;place-items:center;
+  overflow:hidden;
+  transition:opacity .65s ease,visibility .65s ease;
+}
+#splash.splash-exit{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Animated RGB Ambient Orbs (No Movie Posters) */
+.rgb-bg{
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.rgb-orb{
+  position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;
+  animation:rgbFloat 6s ease-in-out infinite alternate, rgbShift 5s linear infinite;
+}
+.rgb-orb.o1{width:46vmax;height:46vmax;top:-16vmax;left:-12vmax;background:radial-gradient(circle,#38c6ff,#ff3ea5)}
+.rgb-orb.o2{width:44vmax;height:44vmax;bottom:-16vmax;right:-10vmax;background:radial-gradient(circle,#ff3ea5,#8b5cf6);animation-delay:-2s}
+.rgb-orb.o3{width:34vmax;height:34vmax;top:32%;left:34%;background:radial-gradient(circle,#00f2fe,#ff3ea5,#ffe600);opacity:.26;animation-delay:-4s}
+
+@keyframes rgbFloat{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(36px,-28px) scale(1.14)}
+}
+@keyframes rgbShift{
+  0%{filter:blur(70px) hue-rotate(0deg)}
+  100%{filter:blur(70px) hue-rotate(360deg)}
+}
+
+/* Stage 1: Full-Screen Zoom-Out Logo + Text */
+.flare-stage{
+  position:absolute;inset:0;z-index:2;display:grid;place-items:center;
+  transition:opacity .45s ease,transform .45s ease;
+}
+#splash.stage-loading .flare-stage{
+  opacity:0;transform:scale(.82);pointer-events:none;
+}
+.rgb-beam{
+  position:absolute;left:50%;top:50%;
+  width:130vw;height:5px;
+  transform:translate(-50%,-50%) scaleX(0);
+  background:linear-gradient(90deg,transparent 0%,#38c6ff 22%,#ff3ea5 46%,#ffffff 50%,#8b5cf6 54%,#38c6ff 78%,transparent 100%);
+  box-shadow:0 0 22px #ff3ea5,0 0 44px #38c6ff;
+  border-radius:999px;
+  animation:beamExpand 2.5s cubic-bezier(.16,.84,.28,1) forwards;
+}
+.flare-logo-zoom{
+  position:relative;z-index:3;text-align:center;
+  transform:scale(6.2);opacity:0;
+  animation:fullZoomOut 2.5s cubic-bezier(.14,.86,.24,1) forwards;
+}
+.flare-logo-zoom .logo-slot{
+  width:146px;height:146px;margin:0 auto;display:grid;place-items:center;
+}
+.flare-logo-zoom .logo-slot img,
+.flare-logo-zoom .logo-slot svg{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 12px 32px rgba(255,62,165,.45)) drop-shadow(0 0 24px rgba(56,198,255,.45));
+}
+.flare-logo-zoom .flare-text{
+  margin-top:8px;font:900 46px Outfit,sans-serif;letter-spacing:6px;
+  background:linear-gradient(90deg,#1e1b4b 0%,#ff3ea5 48%,#00a8ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(56,198,255,.28));
+}
+
+@keyframes fullZoomOut{
+  0%{transform:scale(6.2);opacity:0}
+  28%{transform:scale(1.18);opacity:1}
+  68%{transform:scale(1.0);opacity:1}
+  88%{transform:scale(.92);opacity:1}
+  100%{transform:scale(.76);opacity:0}
+}
+@keyframes beamExpand{
+  0%{transform:translate(-50%,-50%) scaleX(0);opacity:0}
+  20%{transform:translate(-50%,-50%) scaleX(.5);opacity:1}
+  52%{transform:translate(-50%,-50%) scaleX(1.06);opacity:1}
+  84%{transform:translate(-50%,-50%) scaleX(1);opacity:.6}
+  100%{transform:translate(-50%,-50%) scaleX(1.2);opacity:0}
+}
+
+/* Stage 2: Clean Simple Loading Interface with RGB Border Glow */
+.splash-box{
+  position:relative;z-index:4;text-align:center;
+  padding:32px 40px;border-radius:28px;
+  background:rgba(255,255,255,.84);
+  backdrop-filter:blur(22px);
+  box-shadow:0 22px 60px rgba(15,23,42,.14),0 0 42px rgba(56,198,255,.28),0 0 42px rgba(255,62,165,.22);
+  opacity:0;transform:scale(1.12);pointer-events:none;
+  transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.splash-box::before{
+  content:"";position:absolute;inset:-2px;border-radius:30px;z-index:-1;
+  background:linear-gradient(90deg,#ff3ea5,#38c6ff,#8b5cf6,#00f2fe,#ff3ea5);
+  background-size:300% 100%;
+  animation:rgbBorder 3s linear infinite;
+  opacity:.85;
+}
+.splash-box::after{
+  content:"";position:absolute;inset:2px;border-radius:26px;z-index:-1;
+  background:rgba(255,255,255,.94);
+}
+#splash.stage-loading .splash-box{
+  opacity:1;transform:scale(1);pointer-events:auto;
+}
+.splash-ring{
+  width:110px;height:110px;margin:0 auto 14px;border-radius:50%;
+  padding:12px;display:grid;place-items:center;
+  background:#ffffff;
+  border:2px solid rgba(56,198,255,.45);
+  box-shadow:0 10px 28px rgba(255,62,165,.28),0 0 28px rgba(56,198,255,.32);
+  animation:ringPulse 1.2s ease-in-out infinite alternate;
+}
+.splash-ring img,.splash-ring svg{width:100%;height:100%;object-fit:contain;display:block}
+.splash-title{
+  font:900 34px Outfit,sans-serif;letter-spacing:3px;
+  background:linear-gradient(90deg,#1e1b4b 0%,#ff3ea5 52%,#0284c7 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.splash-bar{
+  width:200px;height:5px;background:rgba(15,23,42,.1);
+  border-radius:99px;margin:18px auto 12px;overflow:hidden;
+}
+.splash-bar i{
+  display:block;width:48%;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#ff3ea5,#8b5cf6,#38c6ff,#00f2fe);
+  background-size:200% 100%;
+  animation:sweep 1s ease-in-out infinite, rgbBorder 2s linear infinite;
+}
+.splash-sub{font-size:10.5px;font-weight:800;letter-spacing:2.6px;color:#475569;text-transform:uppercase}
+@keyframes ringPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes sweep{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+@keyframes rgbBorder{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+/* Top Glass Navbar */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  padding:11px clamp(14px,3.5vw,44px);
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(180deg,#060914f5 0%,#060914cc 100%);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  display:flex;align-items:center;gap:9px;
+  font:900 23px Outfit,sans-serif;letter-spacing:.3px;
+  flex-shrink:0;cursor:pointer;
+}
+.brand .logo-slot{width:38px;height:38px;display:grid;place-items:center}
+.brand img,.brand svg{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 0 10px #ff3ea555);
+}
+.brand span{
+  background:linear-gradient(90deg,#ffffff 0%,var(--blue) 52%,var(--pink) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.search-trigger{
+  flex:1;max-width:520px;margin-left:auto;
+  display:flex;align-items:center;gap:10px;
+  background:#ffffff0f;border:1px solid var(--line);
+  border-radius:999px;padding:10px 18px;
+  color:#98aac9;font-size:13px;cursor:text;
+  transition:.22s;
+}
+.search-trigger:hover{border-color:var(--blue);background:#ffffff16;box-shadow:0 0 18px #38c6ff1f}
+.tg-icon-btn{
+  width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;flex-shrink:0;
+  background:rgba(42,171,238,.14);
+  border:1px solid rgba(42,171,238,.38);
+  box-shadow:0 4px 16px rgba(42,171,238,.22);
+  transition:.22s;
+}
+.tg-icon-btn:hover{
+  transform:translateY(-2px) scale(1.05);
+  box-shadow:0 6px 22px rgba(42,171,238,.45);
+  border-color:#2AABEE;
+}
+.tg-icon-btn svg{width:24px;height:24px;display:block}
+
+/* Main Container */
+main{max-width:1520px;margin:auto;padding:18px clamp(12px,3.5vw,44px) 40px}
+
+/* Full-Bleed Cinematic Hero Banner */
+.hero{
+  position:relative;min-height:clamp(350px,54vh,520px);
+  border-radius:26px;overflow:hidden;
+  background:linear-gradient(125deg,#131b3a,#0c2842);
+  border:1px solid #ffffff20;box-shadow:var(--shadow);
+  margin-bottom:24px;display:flex;align-items:flex-end;
+}
+.hero-backdrop{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center 22%;
+  opacity:.62;transform:scale(1.03);
+  transition:background-image .5s ease,transform .8s ease;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,#060914f8 0%,#060914d4 42%,#06091438 78%,transparent 100%),
+    linear-gradient(0deg,#060914 0%,#06091488 34%,transparent 75%);
+}
+.hero-content{
+  position:relative;z-index:2;width:100%;max-width:700px;
+  padding:clamp(22px,4.5vw,54px);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--blue);background:#38c6ff1a;border:1px solid #38c6ff55;
+  padding:5px 12px;border-radius:999px;margin-bottom:13px;
+}
+.hero-badge i{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.hero h1{
+  font:900 clamp(27px,4.5vw,56px)/1.05 Outfit,sans-serif;
+  margin:0 0 12px;letter-spacing:-1px;color:#fff;
+  text-shadow:0 8px 28px #000b;
+}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  font-size:11px;font-weight:700;color:var(--silver);
+  background:#ffffff16;border:1px solid #ffffff28;
+  padding:4px 11px;border-radius:8px;backdrop-filter:blur(8px);
+}
+.chip.hd{background:linear-gradient(90deg,#ff3ea544,#38c6ff44);border-color:#7fd8ff77;color:#fff}
+.hero p{
+  margin:0 0 22px;font-size:13.5px;line-height:1.65;color:#cbd6ea;
+  max-width:520px;
+}
+.hero-btns{display:flex;gap:11px;flex-wrap:wrap}
+.btn-primary{
+  background:linear-gradient(100deg,var(--pink),var(--purple));
+  color:#fff;font-weight:800;font-size:13.5px;
+  padding:13px 26px;border-radius:13px;
+  box-shadow:0 10px 28px var(--pink-glow);
+  display:inline-flex;align-items:center;gap:8px;transition:.22s;
+}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-glass{
+  background:#ffffff18;border:1px solid #ffffff34;color:#fff;
+  font-weight:700;font-size:13px;padding:12px 20px;border-radius:13px;
+  backdrop-filter:blur(10px);
+  display:inline-flex;align-items:center;gap:7px;transition:.22s;
+}
+.btn-glass:hover{border-color:var(--blue);background:#ffffff26;transform:translateY(-1px)}
+.btn-glass.saved{border-color:var(--pink);color:#ff9cd4;background:#ff3ea528}
+.slide-dots{
+  position:absolute;z-index:3;right:24px;bottom:24px;
+  display:flex;gap:6px;
+}
+.slide-dot{
+  width:7px;height:7px;border-radius:99px;background:#ffffff50;
+  cursor:pointer;transition:.25s;
+}
+.slide-dot.active{width:28px;background:linear-gradient(90deg,var(--pink),var(--blue))}
+
+/* Category Pills (100% Visible in Both Dark & Light Modes) */
+.cat-bar{
+  display:flex;gap:9px;overflow-x:auto;padding:4px 0 18px;
+  scrollbar-width:none;
+}
+.cat-bar::-webkit-scrollbar{display:none}
+.cat-pill{
+  flex:0 0 auto;padding:9px 18px;border-radius:999px;
+  background:#ffffff0d;border:1px solid #ffffff1c;
+  color:#c5d2e6;font-size:12.5px;font-weight:700;transition:.22s;
+}
+.cat-pill:hover{border-color:#ffffff44;color:#fff}
+.cat-pill.active{
+  background:linear-gradient(100deg,var(--pink),var(--blue)) !important;
+  border-color:transparent !important;
+  color:#ffffff !important;
+  box-shadow:0 6px 20px rgba(255,62,165,.32),0 4px 16px rgba(56,198,255,.32) !important;
+}
+
+/* Horizontal Category Rails */
+.rail{margin:8px 0 28px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 0 13px;
+}
+.section-head h2{
+  font:800 clamp(17px,2.2vw,22px) Outfit,sans-serif;margin:0;
+  display:flex;align-items:center;gap:9px;
+}
+.section-head h2::before{
+  content:"";width:4px;height:19px;border-radius:4px;
+  background:linear-gradient(180deg,var(--pink),var(--blue));
+}
+.section-sub{color:var(--muted);font-size:12px;margin:3px 0 0 13px}
+.see-all{
+  font-size:12px;font-weight:700;color:var(--blue);
+  padding:6px 12px;border-radius:9px;background:#38c6ff18;
+  border:1px solid #38c6ff30;transition:.2s;
+}
+.see-all:hover{background:#38c6ff28}
+.rail-track{
+  display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;
+  scroll-snap-type:x proximity;scrollbar-width:none;
+}
+.rail-track::-webkit-scrollbar{display:none}
+.rail-track .movie-card{flex:0 0 clamp(124px,14.5vw,176px);scroll-snap-align:start}
+
+/* Responsive Movie Grid */
+.movie-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(152px,1fr));
+  gap:17px;
+}
+.movie-card{
+  min-width:0;cursor:pointer;position:relative;
+  transition:transform .24s ease;
+}
+.movie-card:hover{transform:translateY(-6px)}
+.poster{
+  aspect-ratio:2/2.95;border-radius:15px;overflow:hidden;
+  background:linear-gradient(145deg,#1d2648,#0f2b42);
+  border:1px solid var(--card-border);position:relative;
+  box-shadow:0 12px 28px #00000066;
+  transition:border-color .25s,box-shadow .25s;
+}
+.movie-card:hover .poster{
+  border-color:#38c6ff66;
+  box-shadow:0 16px 34px #00000088,0 0 20px #38c6ff22;
+}
+.poster img{
+  width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;
+  transition:transform .38s ease;
+}
+.movie-card:hover .poster img{transform:scale(1.06)}
+.poster-fallback{
+  position:absolute;inset:0;display:grid;place-items:center;
+  text-align:center;padding:14px;z-index:0;
+  background:radial-gradient(circle at 50% 15%,#ff3ea53a,transparent 58%),linear-gradient(150deg,#1a2344,#0d2b44);
+  font:800 15px Outfit,sans-serif;color:#dceaff;line-height:1.3;
+}
+.poster::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:42%;z-index:2;
+  background:linear-gradient(0deg,#060914dd,transparent);
+  pointer-events:none;
+}
+.poster-tag{
+  position:absolute;top:8px;left:8px;z-index:3;
+  background:#060914d0;border:1px solid #ffffff30;
+  border-radius:6px;padding:3px 7px;
+  font-size:9px;font-weight:800;letter-spacing:.5px;color:#fff;
+  max-width:74%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  backdrop-filter:blur(6px);
+}
+.card-fav{
+  position:absolute;top:7px;right:7px;z-index:4;
+  width:30px;height:30px;border-radius:50%;
+  background:#060914c4;border:1px solid #ffffff2e;
+  display:grid;place-items:center;color:#fff;
+  backdrop-filter:blur(6px);transition:.2s;
+}
+.card-fav.active{color:var(--pink);border-color:var(--pink);background:#ff3ea52e}
+.play-hover{
+  position:absolute;inset:0;z-index:3;display:grid;place-items:center;
+  opacity:0;transition:.24s;background:#0609145c;
+}
+.movie-card:hover .play-hover{opacity:1}
+.play-hover span{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--pink),var(--blue));
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 0 26px var(--pink-glow);
+}
+.movie-title{
+  font-size:13px;font-weight:700;margin:8px 2px 2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.movie-sub{font-size:11px;color:var(--muted);margin:0 2px}
+
+/* HIGHLIGHTED LOAD MORE BUTTON */
+.load-more-wrap{text-align:center;margin:30px 0 10px}
+.btn-load-more{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 32px;border-radius:999px;
+  background:linear-gradient(100deg,var(--pink),var(--purple),var(--blue));
+  color:#ffffff !important;
+  font:800 13.5px Outfit,sans-serif;letter-spacing:.4px;
+  box-shadow:0 10px 30px rgba(255,62,165,.38),0 4px 16px rgba(56,198,255,.32);
+  border:1px solid rgba(255,255,255,.28);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.btn-load-more:hover{
+  transform:translateY(-2px);filter:brightness(1.08);
+  box-shadow:0 14px 34px rgba(255,62,165,.5),0 6px 22px rgba(56,198,255,.42);
+}
+
+/* Full-Page Dedicated Watch View */
+#watchPage{
+  max-width:1520px;margin:auto;
+  padding:14px clamp(12px,3.5vw,44px) 40px;
+  animation:fadeUp .28s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.watch-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:14px;
+}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border-radius:12px;
+  background:#ffffff12;border:1px solid #ffffff26;
+  font-size:13px;font-weight:700;color:var(--text);transition:.2s;
+}
+.back-btn:hover{border-color:var(--blue);background:#ffffff1c}
+.video-stage{
+  position:relative;width:100%;aspect-ratio:16/9;max-height:74vh;
+  background:#000;border-radius:20px;overflow:hidden;
+  border:1px solid #ffffff24;box-shadow:var(--shadow);
+  display:grid;place-items:center;
+}
+.video-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.video-watermark{
+  position:absolute;right:16px;top:14px;pointer-events:none;
+  font:900 13px Outfit,sans-serif;letter-spacing:1.4px;
+  color:#ff89cc;opacity:.36;text-shadow:0 0 12px var(--pink);
+}
+.player-status{
+  position:absolute;inset:0;display:grid;place-items:center;
+  text-align:center;padding:20px;background:#00000099;
+  color:#e8f1ff;font-size:13.5px;pointer-events:none;
+}
+.player-toolbar{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  padding:14px 0 6px;
+}
+.tool-btn,.tool-select{
+  background:var(--panel);border:1px solid #ffffff24;color:var(--text);
+  border-radius:10px;padding:8px 13px;font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tool-btn.active{border-color:var(--pink);color:#ff9cd4}
+.watch-info-card{
+  margin:14px 0 32px;padding:22px;border-radius:22px;
+  background:linear-gradient(145deg,#131b36,#0c1328);
+  border:1px solid #ffffff1e;box-shadow:0 14px 36px #00000055;
+  display:grid;grid-template-columns:126px 1fr;gap:22px;align-items:start;
+}
+.watch-poster{
+  width:100%;aspect-ratio:2/2.95;border-radius:14px;
+  object-fit:cover;background:#1a2442;border:1px solid #ffffff24;
+}
+.watch-info h1{
+  font:900 clamp(21px,3vw,33px)/1.12 Outfit,sans-serif;
+  margin:0 0 10px;
+}
+.watch-info p{
+  color:#b7c5dd;font-size:13.5px;line-height:1.65;margin:10px 0 16px;
+}
+.watch-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Themed Full-Screen Search Page */
+#searchPage{
+  position:fixed;inset:0;z-index:110;overflow-y:auto;
+  background:
+    radial-gradient(ellipse at 12% 0%,#2b1d52 0%,transparent 42%),
+    radial-gradient(ellipse at 90% 10%,#0e3852 0%,transparent 38%),
+    var(--bg);
+  padding:14px clamp(12px,3.5vw,44px) 96px;
+  animation:fadeUp .22s ease;
+}
+.search-page-inner{max-width:1460px;margin:auto}
+.search-header{
+  position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0 16px;
+  background:linear-gradient(180deg,var(--bg) 75%,transparent);
+}
+.search-box-full{
+  flex:1;position:relative;display:flex;align-items:center;
+}
+.search-box-full input{
+  width:100%;padding:13px 42px 13px 18px;border-radius:14px;
+  background:#ffffff12;border:1px solid #38c6ff66;
+  color:var(--text);font-size:14.5px;outline:none;
+  box-shadow:0 0 24px #38c6ff1e;
+}
+.search-box-full input::placeholder{color:#93a6c6}
+.clear-search{
+  position:absolute;right:12px;width:26px;height:26px;border-radius:50%;
+  background:#ffffff24;color:#fff;display:grid;place-items:center;
+}
+.quick-tags{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 20px}
+
+/* Skeleton Loader */
+.skeleton{
+  background:linear-gradient(100deg,#13192e 20%,#202947 36%,#13192e 52%);
+  background-size:220% 100%;animation:shimmer 1.2s linear infinite;border-radius:14px;
+}
+@keyframes shimmer{to{background-position-x:-220%}}
+.skeleton-poster{aspect-ratio:2/2.95}
+.skeleton-line{height:11px;margin:9px 2px 0;width:82%}
+.skeleton-line.short{width:50%;height:8px}
+.load-status{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  color:var(--muted);font-size:12.5px;padding:16px 0;
+}
+.mini-spinner{
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid #ffffff2a;border-top-color:var(--blue);border-right-color:var(--pink);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{
+  grid-column:1/-1;padding:38px 20px;text-align:center;
+  border:1px dashed #ffffff2a;border-radius:16px;
+  color:var(--muted);font-size:13px;
+}
+
+/* Bottom Floating Glass Nav */
+.bottom-nav{
+  position:fixed;z-index:130;left:50%;bottom:max(10px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  display:flex;gap:4px;padding:6px;
+  background:#0b1124f2;border:1px solid #ffffff24;
+  border-radius:22px;box-shadow:0 12px 42px #000b,0 0 22px #38c6ff1a;
+  backdrop-filter:blur(20px);
+}
+.bottom-item{
+  min-width:68px;padding:8px 10px;border-radius:15px;
+  color:#95a5c2;font-size:10px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:.2s;
+}
+.bottom-item svg{width:19px;height:19px;stroke-width:2}
+.bottom-item.active{
+  color:#fff;
+  background:linear-gradient(135deg,#ff3ea534,#38c6ff2c);
+  box-shadow:inset 0 0 0 1px #ffffff24;
+}
+
+/* PRO GLASSY PROFILE DRAWER */
+.drawer-shade{position:fixed;inset:0;z-index:140;background:#02040ccc;backdrop-filter:blur(6px)}
+.drawer{
+  position:fixed;z-index:145;right:0;top:0;bottom:0;
+  width:min(350px,90vw);padding:22px;overflow-y:auto;
+  background:linear-gradient(165deg,rgba(22,32,64,.96),rgba(9,14,30,.98) 72%);
+  border-left:1px solid rgba(255,255,255,.16);
+  box-shadow:-24px 0 64px rgba(0,0,0,.78);
+  backdrop-filter:blur(24px);
+  transform:translateX(108%);transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,62,165,.14),rgba(56,198,255,.12));
+  border:1px solid rgba(255,255,255,.14);
+  margin-bottom:20px;
+}
+.avatar{
+  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(9,14,32,.85);border:1px solid rgba(255,255,255,.22);padding:7px;
+  box-shadow:0 6px 18px rgba(56,198,255,.25);
+}
+.avatar img,.avatar svg{width:100%;height:100%;object-fit:contain;display:block}
+.drawer-head b{display:block;font:800 17px Outfit,sans-serif;letter-spacing:.3px}
+.drawer-head small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+.close-x{
+  margin-left:auto;width:34px;height:34px;border-radius:11px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  display:grid;place-items:center;transition:.2s;
+}
+.close-x:hover{background:rgba(255,62,165,.25);border-color:var(--pink)}
+
+.drawer-section-label{
+  font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--muted);margin:16px 4px 10px;
+}
+.drawer-card{
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:13px 14px;margin-bottom:10px;border-radius:16px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.11);
+  backdrop-filter:blur(12px);
+  text-align:left;color:var(--text);transition:.22s;
+}
+.drawer-card:hover{
+  background:rgba(255,255,255,.09);
+  border-color:rgba(56,198,255,.45);
+  transform:translateY(-1px);
+}
+.drawer-icon-box{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,62,165,.2),rgba(56,198,255,.2));
+  border:1px solid rgba(255,255,255,.15);
+  color:#fff;
+}
+.drawer-icon-box.tg{background:rgba(42,171,238,.16);border-color:rgba(42,171,238,.36)}
+.drawer-icon-box.danger{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.36);color:#fb7185}
+.drawer-text{flex:1;min-width:0}
+.drawer-text strong{display:block;font-size:13.5px;font-weight:700}
+.drawer-text span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.drawer-arrow{color:var(--muted);flex-shrink:0}
+
+/* Glossy ON/OFF Switch */
+.glass-switch{
+  position:relative;width:52px;height:28px;border-radius:999px;flex-shrink:0;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+  transition:.28s ease;
+}
+.glass-switch::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(145deg,#ffffff,#dce8f6);
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.glass-switch.on{
+  background:linear-gradient(90deg,var(--pink),var(--blue));
+  border-color:rgba(255,255,255,.35);
+  box-shadow:0 0 16px rgba(56,198,255,.45);
+}
+.glass-switch.on::after{transform:translateX(24px)}
+
+.drawer-footer{
+  margin-top:24px;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:var(--muted);
+}
+
+/* Footer & Toast */
+.footer{
+  margin-top:44px;border-top:1px solid var(--line);
+  padding:22px 0;color:var(--muted);font-size:11.5px;
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.toast{
+  position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:300;
+  background:#14203b;border:1px solid #38c6ff66;border-radius:12px;
+  padding:10px 16px;font-size:12px;font-weight:600;color:#fff;
+  box-shadow:var(--shadow);max-width:90vw;text-align:center;
+}
+
+/* =========================================================
+   PRO LIGHT MODE (Fixed Active Category Pill Visibility)
+   ========================================================= */
+body.light{
+  --bg:#f0f4fa;
+  --panel:#ffffff;
+  --panel2:#f8faff;
+  --text:#0f172a;
+  --muted:#52627d;
+  --line:#0f172a18;
+  --card-border:#cbd5e1;
+  background:
+    radial-gradient(ellipse at 10% 0%,#f9cde8 0%,transparent 38%),
+    radial-gradient(ellipse at 92% 14%,#bfe9ff 0%,transparent 34%),
+    #f0f4fa;
+}
+body.light .topbar{
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid #dbe4f0;
+  box-shadow:0 4px 20px rgba(15,23,42,.05);
+}
+body.light .brand span{
+  background:linear-gradient(90deg,#1e1b4b 0%,#9333ea 48%,#e11d74 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body.light .search-trigger,
+body.light .back-btn{
+  background:#ffffff;color:#0f172a;border-color:#cbd5e1;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+body.light .search-trigger:hover{border-color:#e11d74}
+body.light .tg-icon-btn{background:#e0f4ff;border-color:#7dd3fc}
+body.light .cat-pill{
+  background:#ffffff;color:#1e293b;border-color:#cbd5e1;
+  box-shadow:0 2px 8px rgba(15,23,42,.05);
+}
+body.light .cat-pill:hover{border-color:#94a3b8;color:#0f172a}
+body.light .cat-pill.active{
+  background:linear-gradient(100deg,var(--pink),var(--blue)) !important;
+  color:#ffffff !important;
+  border-color:transparent !important;
+  box-shadow:0 6px 18px rgba(255,62,165,.32),0 4px 14px rgba(56,198,255,.32) !important;
+}
+body.light .see-all{background:#e0f2fe;color:#0284c7;border-color:#bae6fd}
+body.light .poster{box-shadow:0 10px 24px rgba(15,23,42,.12)}
+body.light .watch-info-card{
+  background:#ffffff;border-color:#dbe4f0;
+  box-shadow:0 12px 30px rgba(15,23,42,.08);
+}
+body.light .watch-info p{color:#475569}
+body.light .watch-info .chip{background:#f1f5f9;color:#1e293b;border-color:#cbd5e1}
+body.light .watch-info .chip.hd{background:linear-gradient(90deg,#ff3ea5,#38c6ff);color:#fff;border-color:transparent}
+body.light .watch-info .btn-glass{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
+body.light .watch-info .btn-glass.saved{background:#fce7f3;color:#be185d;border-color:#f472b6}
+body.light .tool-btn,body.light .tool-select{background:#ffffff;color:#0f172a;border-color:#cbd5e1}
+body.light .bottom-nav{
+  background:rgba(255,255,255,.94);border-color:#cbd5e1;
+  box-shadow:0 10px 34px rgba(15,23,42,.14);
+}
+body.light .bottom-item{color:#52627d}
+body.light .bottom-item.active{
+  color:#0f172a;
+  background:linear-gradient(135deg,#ff3ea522,#38c6ff22);
+  box-shadow:inset 0 0 0 1px #cbd5e1;
+}
+body.light .drawer{
+  background:rgba(248,251,255,.97);
+  color:#0f172a;border-left-color:#cbd5e1;
+}
+body.light .drawer-head{
+  background:linear-gradient(135deg,rgba(255,62,165,.1),rgba(56,198,255,.12));
+  border-color:#dbe4f0;
+}
+body.light .avatar{background:#ffffff;border-color:#dbe4f0}
+body.light .drawer-card{
+  background:rgba(255,255,255,.9);border-color:#dbe4f0;color:#0f172a;
+  box-shadow:0 4px 12px rgba(15,23,42,.04);
+}
+body.light .drawer-icon-box{
+  background:linear-gradient(135deg,#fce7f3,#e0f2fe);
+  border-color:#cbd5e1;color:#1e293b;
+}
+body.light .drawer-icon-box.danger{background:#ffe4e6;border-color:#fecdd3;color:#e11d48}
+body.light .close-x{background:#e2e8f0;color:#0f172a;border-color:#cbd5e1}
+body.light .glass-switch{background:#cbd5e1;border-color:#94a3b8}
+body.light #searchPage{
+  background:
+    radial-gradient(ellipse at 10% 0%,#f9cde8 0%,transparent 38%),
+    radial-gradient(ellipse at 92% 14%,#bfe9ff 0%,transparent 34%),
+    #f0f4fa;
+}
+body.light .search-box-full input{background:#ffffff;color:#0f172a;border-color:#38c6ff}
+body.light .clear-search{background:#e2e8f0;color:#0f172a}
+body.light .skeleton{background:linear-gradient(100deg,#e2e8f0 20%,#f1f5f9 36%,#e2e8f0 52%);background-size:220% 100%}
+body.light .empty{border-color:#cbd5e1}
+
+/* Mobile Responsive */
+@media(max-width:650px){
+  .topbar{gap:8px;padding:10px 12px}
+  .brand{font-size:19px;gap:7px}
+  .brand .logo-slot{width:34px;height:34px}
+  .hero{min-height:355px;border-radius:18px}
+  .hero-content{padding:18px}
+  .hero p{font-size:12px;margin-bottom:14px}
+  .btn-primary,.btn-glass{padding:10px 15px;font-size:12px}
+  .slide-dots{right:14px;bottom:14px}
+  .movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .poster{border-radius:11px}
+  .movie-title{font-size:11.5px}
+  .movie-sub{font-size:10px}
+  .bottom-nav{width:calc(100% - 20px);justify-content:space-around}
+  .bottom-item{min-width:0;flex:1;padding:6px 2px;font-size:9.5px}
+  .video-stage{border-radius:14px;max-height:46vh}
+  .watch-info-card{grid-template-columns:92px 1fr;gap:14px;padding:14px}
+  .watch-info p{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG Sprite: Official Telegram Icon + Clean UI Icons + Fallback Logo -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="hub_o1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="55%" stop-color="#ff3d00"/>
+      <stop offset="100%" stop-color="#c8001d"/>
+    </linearGradient>
+    <linearGradient id="hub_o2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffb300"/>
+      <stop offset="60%" stop-color="#ff5500"/>
+      <stop offset="100%" stop-color="#ff9100"/>
+    </linearGradient>
+    <linearGradient id="hub_m1" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e10098"/>
+      <stop offset="100%" stop-color="#b400ff"/>
+    </linearGradient>
+    <linearGradient id="tg_bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#37AEE2"/>
+      <stop offset="100%" stop-color="#1E96C8"/>
+    </linearGradient>
+
+    <symbol id="hub4u-logo" viewBox="0 0 120 120">
+      <polygon points="22,42 32,33 30,49" fill="#b71c1c"/>
+      <polygon points="73,31 85,29 81,39" fill="#c62828"/>
+      <polygon points="56,95 69,89 64,102" fill="#b71c1c"/>
+      <path d="M26 22 C24 14 32 10 39 14 L98 48 C105 52 105 62 98 66 L39 102 C32 106 24 102 25 94 Z" fill="url(#hub_o1)" opacity="0.34"/>
+      <path d="M31 28 C30 21 37 17 43 21 L92 50 C98 53 98 62 92 66 L43 96 C37 100 30 96 31 89 Z" fill="url(#hub_o2)"/>
+      <path d="M44 37 L77 58 L44 80 Z" fill="#ffffff"/>
+      <path d="M44 80 L84 56 C89 53 91 59 87 64 L44 91 Z" fill="url(#hub_m1)"/>
+      <path d="M53 50 C52 48 55 47 57 48 L67 55 C69 56 69 59 67 60 L57 67 C55 68 52 67 53 65 Z" fill="url(#hub_o1)"/>
+    </symbol>
+
+    <symbol id="ico-telegram" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="12" fill="url(#tg_bg)"/>
+      <path fill="#ffffff" d="M17.9 6.8c.2-.9-.3-1.3-1-.9L5.5 10.3c-.8.3-.8.8-.1 1l2.9.9 6.8-4.3c.3-.2.6-.1.4.1l-5.5 5-.2 3c.3 0 .5-.1.7-.3l1.4-1.4 3 2.2c.6.3 1 .2 1.1-.5l1.9-9.2z"/>
+    </symbol>
+
+    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </symbol>
+    <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+    </symbol>
+    <symbol id="ico-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+    <symbol id="ico-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </symbol>
+    <symbol id="ico-heart-fill" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </symbol>
+    <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </symbol>
+    <symbol id="ico-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </symbol>
+    <symbol id="ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+    </symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="6 4 20 12 6 20 6 4"/>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </symbol>
+    <symbol id="ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </symbol>
+    <symbol id="ico-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"/>
+    </symbol>
+    <symbol id="ico-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </symbol>
+    <symbol id="ico-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+    </symbol>
+    <symbol id="ico-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+      <path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+    </symbol>
+    <symbol id="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+      <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 2-Stage White + Sky Blue + Pink + RGB Intro -->
+<div id="splash">
+  <div class="rgb-bg">
+    <div class="rgb-orb o1"></div>
+    <div class="rgb-orb o2"></div>
+    <div class="rgb-orb o3"></div>
+  </div>
+
+  <!-- Stage 1: Full-Screen Zoom-Out Logo + Text -->
+  <div class="flare-stage">
+    <div class="rgb-beam"></div>
+    <div class="flare-logo-zoom">
+      <div class="logo-slot" data-logo-slot></div>
+      <div class="flare-text">HUB4U</div>
+    </div>
+  </div>
+
+  <!-- Stage 2: Clean Simple Loading Interface with RGB Glow -->
+  <div class="splash-box">
+    <div class="splash-ring" data-logo-slot></div>
+    <div class="splash-title">HUB4U</div>
+    <div class="splash-bar"><i></i></div>
+    <div class="splash-sub" id="splashStatus">LOADING...</div>
+  </div>
+</div>
+
+<!-- Top Navigation -->
+<header class="topbar">
+  <div class="brand" id="brandHome">
+    <div class="logo-slot" data-logo-slot></div>
+    <span>HUB4U</span>
+  </div>
+  <button class="search-trigger" id="openSearchBtn" type="button">
+    <svg class="ico ico-sm"><use href="#ico-search"></use></svg>
+    <span>Search movies, genres...</span>
+  </button>
+  <button class="tg-icon-btn" id="telegramBtn" title="Join Telegram" aria-label="Join Telegram">
+    <svg><use href="#ico-telegram"></use></svg>
+  </button>
+</header>
+
+<!-- HOME VIEW -->
+<main id="homeView">
+  <section class="hero" id="hero">
+    <div class="hero-backdrop" id="heroBackdrop"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><i></i> FEATURED • HUB4U</div>
+      <h1 id="heroTitle">Featured Movies</h1>
+      <div class="hero-meta" id="heroMeta">
+        <span class="chip hd">FULL HD</span>
+        <span class="chip">OTT Library</span>
+      </div>
+      <p id="heroDesc">Stream movies in HD directly on HUB4U with one click.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" id="heroPlay">
+          <svg class="ico ico-sm"><use href="#ico-play"></use></svg> Watch Now
+        </button>
+        <button class="btn-glass" id="heroFav">
+          <svg class="ico ico-sm"><use href="#ico-heart"></use></svg> My List
+        </button>
+      </div>
+    </div>
+    <div class="slide-dots" id="slideDots"></div>
+  </section>
+
+  <section id="categories">
+    <div class="cat-bar" id="categoryList">
+      <button class="cat-pill active" data-cat="all">All</button>
+    </div>
+  </section>
+
+  <section id="railsSection"></section>
+
+  <section id="gridSection">
+    <div class="section-head">
+      <div>
+        <h2 id="gridHeading">Explore</h2>
+        <p class="section-sub" id="movieCount">Loading...</p>
+      </div>
+      <button class="see-all hidden" id="backAllBtn">All</button>
+    </div>
+    <div class="load-status" id="movieLoadStatus">
+      <span class="mini-spinner"></span> Loading...
+    </div>
+    <div class="movie-grid" id="movieGrid"></div>
+    <div class="load-more-wrap hidden" id="loadMoreWrap">
+      <button class="btn-load-more" id="loadMoreBtn">
+        <span>Load More</span>
+        <svg class="ico ico-sm"><use href="#ico-down"></use></svg>
+      </button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> HUB4U</span>
+    <span>Premium OTT Experience</span>
+  </footer>
+</main>
+
+<!-- FULL-PAGE WATCH VIEW -->
+<section id="watchPage" class="hidden">
+  <div class="watch-nav">
+    <button class="back-btn" id="watchBackBtn">
+      <svg class="ico ico-sm"><use href="#ico-back"></use></svg> Back to Home
+    </button>
+    <span class="chip hd">NOW PLAYING</span>
+  </div>
+
+  <div class="video-stage">
+    <video id="video" playsinline controls></video>
+    <div class="video-watermark">HUB4U</div>
+    <div class="player-status" id="playerStatus">Loading stream...</div>
+  </div>
+
+  <div class="player-toolbar">
+    <button class="tool-btn" id="rotateBtn">
+      <svg class="ico ico-sm"><use href="#ico-rotate"></use></svg> Rotate
+    </button>
+    <select class="tool-select" id="qualitySelect"><option value="-1">Quality: Auto</option></select>
+    <select class="tool-select" id="audioSelect"><option value="-1">Audio: Default</option></select>
+    <select class="tool-select" id="captionSelect"><option value="-1">Captions: Off</option></select>
+    <button class="tool-btn" id="fitBtn">
+      <svg class="ico ico-sm"><use href="#ico-expand"></use></svg> Fit / Fill
+    </button>
+    <button class="tool-btn" id="fullscreenBtn">
+      <svg class="ico ico-sm"><use href="#ico-expand"></use></svg> Fullscreen
+    </button>
+  </div>
+
+  <div class="watch-info-card">
+    <img class="watch-poster" id="watchPoster" alt="Poster">
+    <div class="watch-info">
+      <h1 id="watchTitle">Title</h1>
+      <div class="hero-meta" id="watchMeta"></div>
+      <p id="watchDesc">Watch in Full HD on HUB4U.</p>
+      <div class="watch-actions">
+        <button class="btn-glass" id="watchFavBtn">
+          <svg class="ico ico-sm"><use href="#ico-heart"></use></svg> Add to My List
+        </button>
+        <button class="btn-glass" id="watchShareBtn">
+          <svg class="ico ico-sm"><use href="#ico-share"></use></svg> Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <h2>More to Watch</h2>
+      <p class="section-sub">Tap any title to start watching immediately</p>
+    </div>
+  </div>
+  <div class="movie-grid" id="watchMoreGrid"></div>
+
+  <footer class="footer">
+    <span>© <span id="year2"></span> HUB4U</span>
+    <span>Premium OTT Experience</span>
+  </footer>
+</section>
+
+<!-- THEMED FULL-SCREEN SEARCH PAGE -->
+<section id="searchPage" class="hidden">
+  <div class="search-page-inner">
+    <div class="search-header">
+      <button class="back-btn" id="closeSearchBtn">
+        <svg class="ico ico-sm"><use href="#ico-back"></use></svg> Back
+      </button>
+      <div class="search-box-full">
+        <input id="searchInput" placeholder="Search titles, genres..." autocomplete="off">
+        <button class="clear-search hidden" id="clearSearch" aria-label="Clear">
+          <svg class="ico ico-sm"><use href="#ico-close"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="quick-tags" id="searchQuickTags"></div>
+    <div class="section-head">
+      <div>
+        <h2 id="searchHeading">Browse</h2>
+        <p class="section-sub" id="searchCount"></p>
+      </div>
+    </div>
+    <div class="movie-grid" id="searchGrid"></div>
+  </div>
+</section>
+
+<!-- Bottom Floating Navigation -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bottom-item active" data-view="home">
+    <svg><use href="#ico-home"></use></svg>Home
+  </button>
+  <button class="bottom-item" data-view="categories">
+    <svg><use href="#ico-grid"></use></svg>Categories
+  </button>
+  <button class="bottom-item" data-view="favorites">
+    <svg><use href="#ico-heart"></use></svg>My List
+  </button>
+  <button class="bottom-item" data-view="history">
+    <svg><use href="#ico-clock"></use></svg>History
+  </button>
+  <button class="bottom-item" data-view="profile">
+    <svg><use href="#ico-user"></use></svg>Profile
+  </button>
+</nav>
+
+<!-- PRO GLASSY PROFILE DRAWER -->
+<div class="drawer-shade hidden" id="profileShade"></div>
+<aside class="drawer" id="profileDrawer">
+  <div class="drawer-head">
+    <div class="avatar" data-logo-slot></div>
+    <div>
+      <b>HUB4U</b>
+      <small>OTT Streaming</small>
+    </div>
+    <button class="close-x" id="profileClose" aria-label="Close">
+      <svg class="ico ico-sm"><use href="#ico-close"></use></svg>
+    </button>
+  </div>
+
+  <div class="drawer-section-label">Preferences</div>
+  <button class="drawer-card" id="drawerTheme" type="button">
+    <div class="drawer-icon-box">
+      <svg class="ico"><use href="#ico-moon"></use></svg>
+    </div>
+    <div class="drawer-text">
+      <strong>Dark Mode</strong>
+      <span id="themeSub">Enabled for cinema viewing</span>
+    </div>
+    <div class="glass-switch on" id="themeSwitch" aria-hidden="true"></div>
+  </button>
+
+  <button class="drawer-card" id="soundToggle" type="button">
+    <div class="drawer-icon-box">
+      <svg class="ico"><use href="#ico-volume"></use></svg>
+    </div>
+    <div class="drawer-text">
+      <strong>Click Sounds</strong>
+      <span id="soundSub">Button tap feedback enabled</span>
+    </div>
+    <div class="glass-switch on" id="soundSwitch" aria-hidden="true"></div>
+  </button>
+
+  <div class="drawer-section-label">Quick Actions</div>
+  <button class="drawer-card" id="copySite" type="button">
+    <div class="drawer-icon-box">
+      <svg class="ico"><use href="#ico-link"></use></svg>
+    </div>
+    <div class="drawer-text">
+      <strong>Copy Website Link</strong>
+      <span>Share HUB4U with friends</span>
+    </div>
+    <svg class="ico ico-sm drawer-arrow"><use href="#ico-chevron"></use></svg>
+  </button>
+
+  <button class="drawer-card" id="drawerTelegram" type="button">
+    <div class="drawer-icon-box tg">
+      <svg class="ico ico-lg"><use href="#ico-telegram"></use></svg>
+    </div>
+    <div class="drawer-text">
+      <strong>Telegram Channel</strong>
+      <span>Updates &amp; support</span>
+    </div>
+    <svg class="ico ico-sm drawer-arrow"><use href="#ico-chevron"></use></svg>
+  </button>
+
+  <button class="drawer-card" id="clearHistoryBtn" type="button">
+    <div class="drawer-icon-box danger">
+      <svg class="ico"><use href="#ico-trash"></use></svg>
+    </div>
+    <div class="drawer-text">
+      <strong>Clear Watch History</strong>
+      <span>Remove recently watched titles</span>
+    </div>
+    <svg class="ico ico-sm drawer-arrow"><use href="#ico-chevron"></use></svg>
+  </button>
+
+  <div class="drawer-footer">
+    <span>HUB4U OTT</span>
+    <span>v3.2 Pro</span>
+  </div>
+</aside>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* =====================================================================
+   1. CONFIG
+   ===================================================================== */
+const LOGO_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiygvpmrt4lUglTfL9aKBeGZNLlWpZmN-GBrjhLotVn0lbK5b9S8yT6ZNJgH9yvBUB8DWYMlp5JtMAmocapbrk9CsnzyRlz4_wi00BWcoKdJBGvIc9wZdl4IH-0Xrf7pbb71OnGOevyCl_V7EMut6k66e9yg3vugtVy18ObHKq_wpl3Ew_hbVesH9mGSuQ/s2000/129556.png";
+const MOVIE_SOURCES = [
+  "https://raw.githubusercontent.com/srhady/join_telegram_chennal-livesportsplay/refs/heads/main/latest_movies.m3u"
+];
+const TELEGRAM_URL = "https://t.me/";
+const $ = id => document.getElementById(id);
+const yr = new Date().getFullYear();
+$("year").textContent = yr;
+$("year2").textContent = yr;
+
+/* Apply Blogger PNG Logo with Seamless SVG Fallback */
+document.querySelectorAll("[data-logo-slot]").forEach(slot => {
+  slot.innerHTML = `<img src="${LOGO_URL}" alt="HUB4U" onerror="this.parentElement.innerHTML='<svg><use href=#hub4u-logo></use></svg>'">`;
+});
+
+/* =====================================================================
+   2. CLEAN 2-STAGE INTRO (0-2.5s Zoom-Out -> 2.5s-5s RGB Loading -> Open)
+   ===================================================================== */
+(function initSplash() {
+  const splash = $("splash");
+  const status = $("splashStatus");
+  let done = false;
+
+  const hideSplash = () => {
+    if (done || !splash) return;
+    done = true;
+    splash.classList.add("splash-exit");
+    setTimeout(() => splash.classList.add("hidden"), 650);
+  };
+
+  setTimeout(() => { if (!done && splash) splash.classList.add("stage-loading"); }, 2450);
+  setTimeout(() => { if (!done && status) status.textContent = "WELCOME TO HUB4U"; }, 3900);
+  setTimeout(hideSplash, 5000);
+})();
+
+/* =====================================================================
+   3. BUTTON & CARD CLICK SOUND ENGINE (RESTORED)
+   ===================================================================== */
+let uiSoundOn = localStorage.getItem("hub-sound") !== "off";
+let audioCtx = null;
+function uiBeep(kind = "tap") {
+  if (!uiSoundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(
+      kind === "open" ? 523.25 : kind === "close" ? 392 : kind === "success" ? 659.25 : 740,
+      now
+    );
+    osc.frequency.exponentialRampToValueAtTime(
+      kind === "open" ? 784 : kind === "success" ? 880 : 520,
+      now + 0.11
+    );
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } catch (e) {}
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("button, .movie-card, .slide-dot, .brand")) {
+    uiBeep("tap");
+  }
+});
+
+/* 4. STATE */
+let favorites = [];
+try { favorites = JSON.parse(localStorage.getItem("hub-favs") || "[]"); } catch (e) {}
+let historyList = [];
+try { historyList = JSON.parse(localStorage.getItem("hub-history") || "[]"); } catch (e) {}
+
+let movies = [];
+let activeCategory = "all";
+let activeView = "home";
+let visibleCount = 48;
+let featuredIndex = 0;
+let currentMovie = null;
+let hls = null;
+let rotateEnabled = false;
+
+/* 5. HELPERS */
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.add("hidden"), 2600);
+}
+function esc(s = "") {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function isFav(url) { return favorites.some(f => f.url === url); }
+function toggleFav(m) {
+  if (!m) return;
+  const idx = favorites.findIndex(f => f.url === m.url);
+  if (idx >= 0) {
+    favorites.splice(idx, 1);
+    toast("Removed from My List");
+  } else {
+    favorites.unshift(m);
+    favorites = favorites.slice(0, 100);
+    toast("Added to My List");
+    uiBeep("success");
+  }
+  localStorage.setItem("hub-favs", JSON.stringify(favorites));
+  renderHero();
+  renderAllViews();
+  if (currentMovie && currentMovie.url === m.url) updateWatchFavBtn();
+  if (!$("searchPage").classList.contains("hidden")) renderSearchResults();
+}
+function addToHistory(m) {
+  historyList = historyList.filter(h => h.url !== m.url);
+  historyList.unshift(m);
+  historyList = historyList.slice(0, 40);
+  localStorage.setItem("hub-history", JSON.stringify(historyList));
+}
+function parseDuration(v) {
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 0) {
+    const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60);
+    return h ? `${h}h ${m}m` : `${m}m`;
+  }
+  return "";
+}
+
+/* 6. SOURCE PARSER */
+function parseSource(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const out = [];
+  let pending = null;
+  for (let raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("#EXTINF:")) {
+      const meta = line.slice(8);
+      let inQuote = false, comma = -1;
+      for (let i = 0; i < meta.length; i++) {
+        if (meta[i] === '"') inQuote = !inQuote;
+        else if (meta[i] === "," && !inQuote) { comma = i; break; }
+      }
+      const attrs = comma >= 0 ? meta.slice(0, comma) : meta;
+      const title = (comma >= 0 ? meta.slice(comma + 1).trim() : "Untitled") || "Untitled";
+      const getAttr = k => {
+        const m = attrs.match(new RegExp(k + '\\s*=\\s*"([^"]*)"', "i")) ||
+                  attrs.match(new RegExp(k + "\\s*=\\s*'([^']*)'", "i"));
+        return m ? m[1].trim() : "";
+      };
+      const durMatch = attrs.match(/^(-?\d+)/);
+      pending = {
+        title,
+        duration: durMatch ? parseDuration(durMatch[1]) : "",
+        logo: getAttr("tvg-logo") || getAttr("tvg_logo") || getAttr("logo"),
+        group: getAttr("group-title") || getAttr("group") || ""
+      };
+    } else if (line.startsWith("#EXTGRP:")) {
+      if (pending) pending.group = line.slice(8).trim() || pending.group;
+    } else if (!line.startsWith("#") && pending) {
+      out.push({ ...pending, url: line });
+      pending = null;
+    }
+  }
+  return out;
+}
+
+/* 7. LOAD MOVIES */
+function showSkeletons() {
+  $("movieGrid").innerHTML = Array.from({ length: 12 }, () => `
+    <div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line short"></div>
+    </div>
+  `).join("");
+}
+
+async function fetchWithTimeout(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.text();
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+async function loadAll() {
+  showSkeletons();
+  $("movieLoadStatus").classList.remove("hidden");
+  $("movieLoadStatus").innerHTML = '<span class="mini-spinner"></span> Loading...';
+
+  const jobs = MOVIE_SOURCES.map(async url => {
+    url = url.trim();
+    if (!url) return [];
+    try {
+      const txt = await fetchWithTimeout(url);
+      return parseSource(txt);
+    } catch (e) {
+      try {
+        const proxyTxt = await fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(url));
+        return parseSource(proxyTxt);
+      } catch (e2) {
+        return [];
+      }
+    }
+  });
+
+  const results = await Promise.all(jobs);
+  movies = results.flat();
+  visibleCount = 48;
+
+  if (movies.length) {
+    $("movieLoadStatus").classList.add("hidden");
+    renderCategories();
+    renderHero();
+    renderAllViews();
+  } else {
+    $("movieLoadStatus").innerHTML = "Unable to load right now. Please check your connection and refresh.";
+    $("movieGrid").innerHTML = '<div class="empty">No titles available at the moment.</div>';
+    $("movieCount").textContent = "0 titles";
+  }
+}
+
+/* 8. SAFE POSTER & CARD RENDERING */
+function posterHTML(m) {
+  const fallback = `<div class="poster-fallback">${esc(m.title)}</div>`;
+  if (m.logo) {
+    return `${fallback}<img loading="lazy" src="${esc(m.logo)}" alt="${esc(m.title)}" onerror="this.style.display='none'">`;
+  }
+  return fallback;
+}
+
+function cardHTML(m, idx) {
+  const fav = isFav(m.url);
+  return `
+    <article class="movie-card" data-idx="${idx}">
+      <div class="poster">
+        ${posterHTML(m)}
+        ${m.group ? `<span class="poster-tag">${esc(m.group)}</span>` : ""}
+        <button class="card-fav ${fav ? "active" : ""}" title="Save to My List" aria-label="Save">
+          <svg class="ico ico-sm"><use href="#${fav ? "ico-heart-fill" : "ico-heart"}"></use></svg>
+        </button>
+        <div class="play-hover"><span><svg class="ico"><use href="#ico-play"></use></svg></span></div>
+      </div>
+      <div class="movie-title">${esc(m.title)}</div>
+      <div class="movie-sub">${esc(m.duration || m.group || "HD")}</div>
+    </article>
+  `;
+}
+
+function bindCardEvents(container, list) {
+  container.querySelectorAll(".movie-card").forEach(card => {
+    const m = list[Number(card.dataset.idx)];
+    if (!m) return;
+    card.addEventListener("click", e => {
+      if (e.target.closest(".card-fav")) {
+        e.stopPropagation();
+        toggleFav(m);
+        return;
+      }
+      openWatchPage(m);
+    });
+  });
+}
+
+/* Category Pills: Excludes "Movies" button */
+function renderCategories() {
+  const cats = [...new Set(movies.map(m => m.group).filter(g => g && g.toLowerCase() !== "movies"))];
+  $("categoryList").innerHTML =
+    `<button class="cat-pill ${activeCategory === "all" && activeView === "home" ? "active" : ""}" data-cat="all">All (${movies.length})</button>` +
+    cats.map(c => `<button class="cat-pill ${activeCategory === c && activeView === "home" ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+
+  $("categoryList").querySelectorAll(".cat-pill").forEach(btn => {
+    btn.onclick = () => {
+      activeView = "home";
+      activeCategory = btn.dataset.cat;
+      visibleCount = 48;
+      updateBottomNav("home");
+      renderCategories();
+      renderAllViews();
+    };
+  });
+}
+
+function renderHero() {
+  if (!movies.length) return;
+  const withLogo = movies.filter(m => m.logo).slice(0, 6);
+  const pool = withLogo.length ? withLogo : movies.slice(0, 6);
+  featuredIndex = (featuredIndex + pool.length) % pool.length;
+  const m = pool[featuredIndex];
+
+  $("heroTitle").textContent = m.title;
+  $("heroMeta").innerHTML = `
+    <span class="chip hd">FULL HD</span>
+    ${m.group ? `<span class="chip">${esc(m.group)}</span>` : ""}
+    ${m.duration ? `<span class="chip">${esc(m.duration)}</span>` : ""}
+  `;
+  $("heroDesc").textContent = `Watch ${m.title} in Full HD on HUB4U.`;
+  $("heroBackdrop").style.backgroundImage = m.logo ? `url("${m.logo.replace(/"/g, "%22")}")` : "none";
+
+  $("heroPlay").onclick = () => openWatchPage(m);
+  const fav = isFav(m.url);
+  $("heroFav").innerHTML = `<svg class="ico ico-sm"><use href="#${fav ? "ico-heart-fill" : "ico-heart"}"></use></svg> ${fav ? "Saved" : "My List"}`;
+  $("heroFav").classList.toggle("saved", fav);
+  $("heroFav").onclick = () => toggleFav(m);
+
+  $("slideDots").innerHTML = pool.map((_, i) => `<span class="slide-dot ${i === featuredIndex ? "active" : ""}" data-dot="${i}"></span>`).join("");
+  $("slideDots").querySelectorAll(".slide-dot").forEach(d => {
+    d.onclick = () => { featuredIndex = Number(d.dataset.dot); renderHero(); };
+  });
+}
+
+function renderRails() {
+  const railsWrap = $("railsSection");
+  if (activeView !== "home" || activeCategory !== "all") {
+    railsWrap.innerHTML = "";
+    return;
+  }
+
+  const sections = [];
+  if (historyList.length) sections.push({ title: "Continue Watching", list: historyList.slice(0, 12), cat: null });
+  if (favorites.length) sections.push({ title: "My List", list: favorites.slice(0, 12), cat: null });
+
+  const cats = [...new Set(movies.map(m => m.group).filter(g => g && g.toLowerCase() !== "movies"))];
+  cats.slice(0, 5).forEach(cat => {
+    const items = movies.filter(m => m.group === cat).slice(0, 14);
+    if (items.length >= 3) sections.push({ title: cat, list: items, cat });
+  });
+
+  railsWrap.innerHTML = sections.map((sec, sIdx) => `
+    <div class="rail">
+      <div class="section-head">
+        <h2>${esc(sec.title)}</h2>
+        ${sec.cat ? `<button class="see-all" data-open-cat="${esc(sec.cat)}">View All</button>` : ""}
+      </div>
+      <div class="rail-track" id="rail_${sIdx}">
+        ${sec.list.map((m, i) => cardHTML(m, i)).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  sections.forEach((sec, sIdx) => {
+    const track = $("rail_" + sIdx);
+    if (track) bindCardEvents(track, sec.list);
+  });
+
+  railsWrap.querySelectorAll("[data-open-cat]").forEach(btn => {
+    btn.onclick = () => {
+      activeCategory = btn.dataset.openCat;
+      visibleCount = 48;
+      renderCategories();
+      renderAllViews();
+      $("gridSection").scrollIntoView({ behavior: "smooth" });
+    };
+  });
+}
+
+function renderGrid() {
+  let source = movies;
+  let heading = activeCategory === "all" ? "Explore" : activeCategory;
+
+  if (activeView === "favorites") {
+    source = favorites;
+    heading = "My List";
+  } else if (activeView === "history") {
+    source = historyList;
+    heading = "Watch History";
+  }
+
+  const filtered = source.filter(m => activeView !== "home" || activeCategory === "all" || m.group === activeCategory);
+
+  $("gridHeading").textContent = heading;
+  $("movieCount").textContent = `${filtered.length} titles available`;
+  $("backAllBtn").classList.toggle("hidden", activeView === "home" && activeCategory === "all");
+
+  const slice = filtered.slice(0, visibleCount);
+  if (!slice.length) {
+    $("movieGrid").innerHTML = `<div class="empty">${
+      activeView === "favorites" ? "Your list is empty. Tap the heart icon on any title to save it." :
+      activeView === "history" ? "No titles watched yet." :
+      "No titles found in this category."
+    }</div>`;
+    $("loadMoreWrap").classList.add("hidden");
+    return;
+  }
+
+  $("movieGrid").innerHTML = slice.map((m, i) => cardHTML(m, i)).join("");
+  bindCardEvents($("movieGrid"), slice);
+
+  const hasMore = filtered.length > visibleCount;
+  $("loadMoreWrap").classList.toggle("hidden", !hasMore);
+  $("loadMoreBtn").innerHTML = `<span>Load More (${filtered.length - visibleCount} more)</span><svg class="ico ico-sm"><use href="#ico-down"></use></svg>`;
+}
+
+function renderAllViews() {
+  renderRails();
+  renderGrid();
+}
+
+/* 9. FULL-PAGE WATCH VIEW */
+function updateWatchFavBtn() {
+  if (!currentMovie) return;
+  const fav = isFav(currentMovie.url);
+  $("watchFavBtn").innerHTML = `<svg class="ico ico-sm"><use href="#${fav ? "ico-heart-fill" : "ico-heart"}"></use></svg> ${fav ? "Saved in My List" : "Add to My List"}`;
+  $("watchFavBtn").classList.toggle("saved", fav);
+}
+
+function openWatchPage(m) {
+  if (!m) return;
+  currentMovie = m;
+  addToHistory(m);
+
+  $("searchPage").classList.add("hidden");
+  $("homeView").classList.add("hidden");
+  $("watchPage").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  $("watchTitle").textContent = m.title;
+  $("watchPoster").style.display = m.logo ? "block" : "none";
+  if (m.logo) {
+    $("watchPoster").src = m.logo;
+    $("watchPoster").onerror = () => { $("watchPoster").style.display = "none"; };
+  }
+  $("watchMeta").innerHTML = `
+    <span class="chip hd">FULL HD</span>
+    ${m.group ? `<span class="chip">${esc(m.group)}</span>` : ""}
+    ${m.duration ? `<span class="chip">${esc(m.duration)}</span>` : ""}
+  `;
+  $("watchDesc").textContent = `Watch ${m.title} in Full HD on HUB4U. Browse more titles below.`;
+  updateWatchFavBtn();
+
+  const moreMovies = movies.filter(x => x.url !== m.url).slice(0, 24);
+  $("watchMoreGrid").innerHTML = moreMovies.map((item, i) => cardHTML(item, i)).join("");
+  bindCardEvents($("watchMoreGrid"), moreMovies);
+
+  $("playerStatus").classList.remove("hidden");
+  $("playerStatus").textContent = "Loading stream...";
+  startStream(m.url);
+  renderRails();
+}
+
+function closeWatchPage() {
+  rotateEnabled = false;
+  $("rotateBtn").classList.remove("active");
+  $("video").pause();
+  if (hls) { hls.destroy(); hls = null; }
+  $("watchPage").classList.add("hidden");
+  $("homeView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startStream(url) {
+  const v = $("video");
+  if (hls) { hls.destroy(); hls = null; }
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+
+  $("qualitySelect").innerHTML = '<option value="-1">Quality: Auto</option>';
+  $("audioSelect").innerHTML = '<option value="-1">Audio: Default</option>';
+  $("captionSelect").innerHTML = '<option value="-1">Captions: Off</option>';
+
+  const isHls = /\.m3u8($|[?#])/i.test(url);
+  if (isHls && window.Hls && Hls.isSupported()) {
+    hls = new Hls({ enableWorker: true, capLevelToPlayerSize: true });
+    hls.loadSource(url);
+    hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      $("playerStatus").classList.add("hidden");
+      hls.levels.forEach((l, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = l.height ? `${l.height}p` : `${Math.round(l.bitrate / 1000)} kbps`;
+        $("qualitySelect").append(o);
+      });
+      fillTracks();
+      v.play().catch(() => {
+        $("playerStatus").classList.remove("hidden");
+        $("playerStatus").textContent = "Tap Play to start the video.";
+      });
+    });
+    hls.on(Hls.Events.ERROR, (e, d) => {
+      if (d.fatal) {
+        $("playerStatus").classList.remove("hidden");
+        $("playerStatus").textContent = "This stream is currently unavailable. Please try another title.";
+      }
+    });
+    hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, fillTracks);
+    hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, fillTracks);
+  } else {
+    v.src = url;
+    v.onloadedmetadata = () => {
+      $("playerStatus").classList.add("hidden");
+      v.play().catch(() => {
+        $("playerStatus").classList.remove("hidden");
+        $("playerStatus").textContent = "Tap Play to start the video.";
+      });
+    };
+    v.onerror = () => {
+      $("playerStatus").classList.remove("hidden");
+      $("playerStatus").textContent = "Unable to play this video in your browser.";
+    };
+  }
+}
+
+function fillTracks() {
+  if (!hls) return;
+  $("audioSelect").innerHTML = '<option value="-1">Audio: Default</option>';
+  (hls.audioTracks || []).forEach((t, i) => {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = t.name || t.lang || `Audio ${i + 1}`;
+    $("audioSelect").append(o);
+  });
+  $("captionSelect").innerHTML = '<option value="-1">Captions: Off</option>';
+  (hls.subtitleTracks || []).forEach((t, i) => {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = t.name || t.lang || `Caption ${i + 1}`;
+    $("captionSelect").append(o);
+  });
+}
+
+/* 10. THEMED SEARCH PAGE */
+function openSearchPage() {
+  $("searchPage").classList.remove("hidden");
+  renderSearchQuickTags();
+  renderSearchResults();
+  setTimeout(() => $("searchInput").focus(), 60);
+}
+function closeSearchPage() {
+  $("searchPage").classList.add("hidden");
+}
+function renderSearchQuickTags() {
+  const cats = [...new Set(movies.map(m => m.group).filter(g => g && g.toLowerCase() !== "movies"))].slice(0, 10);
+  $("searchQuickTags").innerHTML = cats.map(c => `<button class="cat-pill" data-qtag="${esc(c)}">${esc(c)}</button>`).join("");
+  $("searchQuickTags").querySelectorAll("[data-qtag]").forEach(btn => {
+    btn.onclick = () => {
+      $("searchInput").value = btn.dataset.qtag;
+      $("clearSearch").classList.remove("hidden");
+      renderSearchResults();
+    };
+  });
+}
+function renderSearchResults() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  $("clearSearch").classList.toggle("hidden", !q);
+  const results = q
+    ? movies.filter(m => m.title.toLowerCase().includes(q) || (m.group || "").toLowerCase().includes(q)).slice(0, 60)
+    : movies.slice(0, 24);
+
+  $("searchHeading").textContent = q ? `Results for "${q}"` : "Browse";
+  $("searchCount").textContent = `${results.length} titles`;
+  if (!results.length) {
+    $("searchGrid").innerHTML = '<div class="empty">No matching titles found. Try another search.</div>';
+    return;
+  }
+  $("searchGrid").innerHTML = results.map((m, i) => cardHTML(m, i)).join("");
+  bindCardEvents($("searchGrid"), results);
+}
+
+/* 11. CONTROLS & EVENTS */
+$("openSearchBtn").onclick = openSearchPage;
+$("closeSearchBtn").onclick = closeSearchPage;
+$("searchInput").oninput = renderSearchResults;
+$("clearSearch").onclick = () => {
+  $("searchInput").value = "";
+  renderSearchResults();
+  $("searchInput").focus();
+};
+
+$("watchBackBtn").onclick = closeWatchPage;
+$("watchFavBtn").onclick = () => toggleFav(currentMovie);
+$("watchShareBtn").onclick = async () => {
+  const text = currentMovie ? `${currentMovie.title} — Watch on HUB4U: ${location.href}` : location.href;
+  try { await navigator.clipboard.writeText(text); toast("Link copied to clipboard"); }
+  catch (e) { toast("Share ready"); }
+};
+
+$("qualitySelect").onchange = e => { if (hls) hls.currentLevel = Number(e.target.value); };
+$("audioSelect").onchange = e => { if (hls && Number(e.target.value) >= 0) hls.audioTrack = Number(e.target.value); };
+$("captionSelect").onchange = e => { if (hls) hls.subtitleTrack = Number(e.target.value); };
+
+$("fullscreenBtn").onclick = () => {
+  const v = $("video");
+  if (v.requestFullscreen) v.requestFullscreen();
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+};
+$("fitBtn").onclick = () => {
+  const v = $("video");
+  v.style.objectFit = v.style.objectFit === "cover" ? "contain" : "cover";
+  toast(v.style.objectFit === "cover" ? "Zoom to Fill" : "Original Fit");
+};
+$("rotateBtn").onclick = () => {
+  rotateEnabled = !rotateEnabled;
+  $("rotateBtn").classList.toggle("active", rotateEnabled);
+  if (rotateEnabled && screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock("landscape").catch(() => {});
+  } else if (!rotateEnabled && screen.orientation && screen.orientation.unlock) {
+    screen.orientation.unlock();
+  }
+  toast(rotateEnabled ? "Landscape Rotate On" : "Rotate Off");
+};
+
+$("loadMoreBtn").onclick = () => { visibleCount += 48; renderGrid(); };
+$("backAllBtn").onclick = () => {
+  activeView = "home";
+  activeCategory = "all";
+  updateBottomNav("home");
+  renderCategories();
+  renderAllViews();
+};
+$("brandHome").onclick = () => {
+  closeWatchPage();
+  closeSearchPage();
+  $("backAllBtn").click();
+};
+
+/* Dark / Light Mode & Click Sound Toggle */
+function applyTheme(mode) {
+  const isDark = mode !== "light";
+  document.body.classList.toggle("light", !isDark);
+  $("themeSwitch").classList.toggle("on", isDark);
+  $("themeSub").textContent = isDark ? "Enabled for cinema viewing" : "Light mode is active";
+  localStorage.setItem("hub-theme", isDark ? "dark" : "light");
+}
+applyTheme(localStorage.getItem("hub-theme") === "light" ? "light" : "dark");
+
+function applySoundUI() {
+  $("soundSwitch").classList.toggle("on", uiSoundOn);
+  $("soundSub").textContent = uiSoundOn ? "Button tap feedback enabled" : "Click sounds muted";
+}
+applySoundUI();
+
+function openProfile() { uiBeep("open"); $("profileDrawer").classList.add("open"); $("profileShade").classList.remove("hidden"); }
+function closeProfile() { uiBeep("close"); $("profileDrawer").classList.remove("open"); $("profileShade").classList.add("hidden"); }
+$("profileClose").onclick = closeProfile;
+$("profileShade").onclick = closeProfile;
+
+$("drawerTheme").onclick = () => {
+  applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+};
+$("soundToggle").onclick = () => {
+  uiSoundOn = !uiSoundOn;
+  localStorage.setItem("hub-sound", uiSoundOn ? "on" : "off");
+  applySoundUI();
+  if (uiSoundOn) uiBeep("success");
+};
+$("copySite").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); toast("Website link copied"); uiBeep("success"); }
+  catch (e) { toast(location.href); }
+};
+$("telegramBtn").onclick = () => window.open(TELEGRAM_URL, "_blank", "noopener");
+$("drawerTelegram").onclick = () => window.open(TELEGRAM_URL, "_blank", "noopener");
+$("clearHistoryBtn").onclick = () => {
+  historyList = [];
+  localStorage.removeItem("hub-history");
+  toast("Watch history cleared");
+  closeProfile();
+  renderAllViews();
+};
+
+/* Bottom Nav */
+function updateBottomNav(view) {
+  document.querySelectorAll(".bottom-item").forEach(x => x.classList.toggle("active", x.dataset.view === view));
+}
+document.querySelectorAll(".bottom-item").forEach(b => {
+  b.onclick = () => {
+    const view = b.dataset.view;
+    if (view === "profile") { openProfile(); return; }
+    closeSearchPage();
+    if (!$("watchPage").classList.contains("hidden")) closeWatchPage();
+    updateBottomNav(view);
+    if (view === "categories") {
+      activeView = "home";
+      renderAllViews();
+      $("categories").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    activeView = view;
+    visibleCount = 48;
+    renderCategories();
+    renderAllViews();
+    window.scrollTo({ top: view === "home" ? 0 : $("gridSection").offsetTop - 75, behavior: "smooth" });
+  };
+});
+
+/* 12. START APP */
+loadAll();
+setInterval(() => {
+  if (movies.length > 1 && !$("homeView").classList.contains("hidden")) {
+    featuredIndex++;
+    renderHero();
+  }
+}, 5500);
+</script>
+</body>
+</html>
